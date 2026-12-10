@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>College Fee Manager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1E3A8A"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--p:#1E3A8A;--ac:#1E3A8A;--a:#F59E0B;--bg:#F1F5F9;--t:#0f172a;--m:#64748b;--c:#fff;--b:#e2e8f0;--r:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--ac:#93c5fd;--bg:#0f172a;--t:#e2e8f0;--m:#94a3b8;--c:#1e293b;--b:#334155}}
+html,body{height:100%;margin:0}*{box-sizing:border-box}
+body{font:16px/1.4 Roboto,sans-serif;background:var(--bg);color:var(--t);-webkit-tap-highlight-color:transparent}
+#root{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+#bar{flex:none;background:var(--p);color:#fff;padding:14px 16px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px}
+.bk{background:none;border:0;color:#fff;font-size:24px;padding:0 6px}
+#scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 100px}
+#nv{flex:none;display:flex;background:var(--c);border-top:1px solid var(--b)}
+#nv button{flex:1;border:0;background:none;padding:8px 0 6px;font-size:11px;color:var(--m)}
+#nv b{display:block;font-size:21px;font-weight:400}#nv .on{color:var(--ac);font-weight:600}
+.fab{position:fixed;right:16px;bottom:78px;width:56px;height:56px;border-radius:28px;background:var(--a);color:#fff;font-size:30px;border:0;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;font:inherit;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)}
+label{font-size:13px;color:var(--m);display:block;margin:10px 0 3px}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--p);color:#fff;font:inherit;font-weight:600}
+.btn:active,.it:active{opacity:.7}.btn.o{background:var(--c);color:var(--ac);border:1px solid var(--ac)}.btn.r{background:var(--r)}.btn.w{background:#16a34a}
+.btn.s{min-height:38px;font-size:14px;padding:0 12px;text-decoration:none;display:inline-flex;align-items:center}
+.it{display:flex;align-items:center;gap:12px;background:var(--c);border-radius:12px;padding:12px;margin-bottom:8px}
+.av{width:42px;height:42px;border-radius:21px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.gr{flex:1;min-width:0}.gr small{display:block;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{padding:4px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap}.bd.due{background:#fee2e2;color:#b91c1c}.bd.ok{background:#dcfce7;color:#15803d}
+.sum{display:flex;gap:8px;margin:10px 0}.sum div{flex:1;background:var(--c);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--m)}.sum b{display:block;font-size:17px;color:var(--t)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.chip{padding:10px 14px;border-radius:20px;border:1px solid var(--b);background:var(--c);color:var(--t);font:inherit;font-size:14px}.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.card{background:var(--c);border-radius:12px;padding:14px;margin-bottom:10px}.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1}
+.act{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px;background:var(--c);border-top:1px solid var(--b)}.act .btn{flex:1}
+.em{text-align:center;color:var(--m);padding:30px 10px}
+#toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+#ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+.dlg{background:var(--c);border-radius:14px;padding:18px;width:100%;max-width:380px}
+</style></head><body>
+<div id="root"><div id="bar"></div><div id="scr"></div><div id="nv"></div></div>
+<button class="fab" id="fab" onclick="openForm(0)" style="display:none">+</button>
+<div id="toast"></div><div id="ov"></div>
+<script>
+var COURSES=["B.Ed","B.El.Ed","B.P.Ed","D.El.Ed"],CATS=["General","OBC","SC","ST","EWS"],MODES=["Cash","UPI","Cheque","Bank Transfer","Online"];
+var YEARS={"B.Ed":["1st Year","2nd Year"],"B.El.Ed":["1st Year","2nd Year","3rd Year","4th Year"],"B.P.Ed":["1st Year","2nd Year"],"D.El.Ed":["1st Year","2nd Year"]};
+var FEES={"B.Ed":50000,"B.El.Ed":45000,"B.P.Ed":50000,"D.El.Ed":35000};
+var COLLEGE="Jamuna Devi Naresh Chandra Mahavidyalaya, Orai";
+var D=null;try{D=JSON.parse(localStorage.getItem("fee_db"))}catch(e){}
+D=D||{students:[],payments:[],seq:1,rno:1,user:"Admin-jnc",pass:"Jnc@3269"};
+D.agents=D.agents||[];D.deals=D.deals||[];D.cpay=D.cpay||[];D.hist=D.hist||[];D.aseq=D.aseq||1;
+if(D.college)COLLEGE=D.college;if(D.fees)FEES=D.fees;
+function save(){try{localStorage.setItem("fee_db",JSON.stringify(D))}catch(e){toast("Storage error")}}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(i){return document.getElementById(i)}
+function p2(n){return("0"+n).slice(-2)}
+function today(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function inr(n){return"₹"+Number(n||0).toLocaleString("en-IN")}
+function paid(id){return D.payments.filter(function(p){return p.sid==id}).reduce(function(a,p){return a+p.amt},0)}
+function due(s){return s.fee-paid(s.id)}
+function sById(id){return D.students.filter(function(s){return s.id==id})[0]}
+function opt(a,v){return a.map(function(x){return"<option"+(x==v?" selected":"")+">"+E(x)+"</option>"}).join("")}
+var tab="home",view=null,auth=false,q="",payFor=0,pm="Cash",dc="All",tt;
+function toast(m){var t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(function(){t.style.opacity=0},2200)}
+var cb=null;
+function ask(m,y){cb=y;$("ov").innerHTML='<div class="dlg"><p>'+E(m)+'</p><div class="row"><button class="btn o" onclick="closeM()">Cancel</button><button class="btn r" onclick="closeM(1)">Yes</button></div></div>';$("ov").style.display="flex"}
+function closeM(ok){$("ov").style.display="none";var f=cb;cb=null;if(ok&&f)f()}
+function shareTxt(t){if(window.Android&&Android.share)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(function(){});else{$("ov").innerHTML='<div class="dlg"><p>Copy this text:</p><textarea rows="6" readonly>'+E(t)+'</textarea><div class="row"><button class="btn" onclick="closeM()">OK</button></div></div>';$("ov").style.display="flex"}}
+function waLink(m,t){var d=String(m||"").replace(/\D/g,"").slice(-10);return d.length==10?"https://wa.me/91"+d+"?text="+encodeURIComponent(t):""}
+window.goBack=function(){if($("ov").style.display==="flex"){closeM();return true}if(view){view=null;render();return true}if(auth&&tab!=="home"){tab="home";render();return true}return false};
+function login(){$("bar").innerHTML="College Fee Manager";$("nv").style.display="none";$("fab").style.display="none";
+$("scr").innerHTML='<div class="card" style="margin-top:30px"><h3 style="margin:0 0 6px">Login</h3><small style="color:var(--m)">'+E(COLLEGE)+'</small><label>Username</label><input id="u" autocapitalize="none" autocomplete="off"><label>Password</label><input id="pw" type="password"><div class="row"><button class="btn" onclick="doLogin()">Login</button></div></div>'}
+function doLogin(){if($("u").value==D.user&&$("pw").value==D.pass){auth=true;render()}else toast("Wrong username or password")}
+var T={home:"Home",stu:"Students",pay:"Collect Fee",due:"Dues",more:"More"},IC={home:"🏠",stu:"🎓",pay:"💰",due:"📋",more:"☰"};
+function render(){if(!auth){login();return}
+var ttl=view?(view.t=="form"?(view.id?"Edit Student":"New Student"):view.t=="pg"?PG[view.n]:"Receipt"):T[tab];
+$("bar").innerHTML=(view?'<button class="bk" onclick="goBack()">←</button>':"")+"<span>"+E(ttl)+"</span>";
+$("nv").style.display=view?"none":"flex";
+$("nv").innerHTML=Object.keys(T).map(function(k){return'<button class="'+(k==tab?"on":"")+'" onclick="tab=\''+k+'\';render()"><b>'+IC[k]+"</b>"+T[k]+"</button>"}).join("");
+$("fab").style.display=(!view&&tab=="stu")?"block":"none";
+if(view){view.t=="form"?vForm():view.t=="pg"?PGF[view.n]():vRcpt();return}
+({home:vHome,stu:vStu,pay:vPay,due:vDue,more:vMore})[tab]();$("scr").scrollTop=0}
+function card(s){var d=due(s);return'<div class="it" onclick="openForm('+s.id+')"><div class="av">'+E((s.name||"?").charAt(0).toUpperCase())+'</div><div class="gr"><b>'+E(s.name)+"</b><small>"+E(s.reg)+" · "+E(s.course)+" "+E(s.year)+'</small></div><span class="bd '+(d>0?"due":"ok")+'">'+(d>0?inr(d):"Paid")+"</span></div>"}
+function vStu(){$("scr").innerHTML='<input type="search" id="sq" placeholder="🔍 Search name, reg no, mobile" value="'+E(q)+'" oninput="q=this.value;lst()"><div id="sm"></div><div id="lst"></div>';lst()}
+function lst(){var k=q.toLowerCase(),L=D.students.filter(function(x){return(x.name+" "+x.reg+" "+x.mobile).toLowerCase().indexOf(k)>-1}),td=0;
+D.students.forEach(function(s){td+=Math.max(0,due(s))});
+$("sm").innerHTML='<div class="sum"><div><b>'+D.students.length+"</b>Students</div><div><b>"+inr(td)+"</b>Total Due</div></div>";
+$("lst").innerHTML=L.map(card).join("")||'<div class="em">'+(D.students.length?"No match found":"No students yet.<br>Tap + to add one.")+"</div>"}
+function openForm(id){view={t:"form",id:id};render()}
+function vForm(){var s=view.id?sById(view.id):{},c=s.course||COURSES[0],dd=view.id?(dealOf(view.id)||{}):{};
+$("scr").innerHTML='<div class="card"><label>Reg No *</label><input id="f_reg" value="'+E(s.reg)+'"><label>Student Name *</label><input id="f_name" value="'+E(s.name)+'"><label>Father\'s Name</label><input id="f_fa" value="'+E(s.father)+'"><label>Mobile</label><input id="f_mob" type="tel" inputmode="numeric" maxlength="10" value="'+E(s.mobile)+'"><label>Course</label><select id="f_course" onchange="yrs()">'+opt(COURSES,c)+'</select><label>Academic Year</label><select id="f_year">'+opt(YEARS[c],s.year)+'</select><label>Session</label><input id="f_ses" placeholder="2026-27" value="'+E(s.session)+'"><label>Category</label><select id="f_cat">'+opt(CATS,s.cat)+'</select><label>Total Fee (₹)</label><input id="f_fee" type="number" inputmode="decimal" value="'+(s.fee==null?FEES[c]:s.fee)+'"><label>Admission Date</label><input id="f_date" type="date" value="'+(s.date||today())+'"></div>'+(isAdmin()?'<div class="card"><b>🤝 Agent (internal only)</b><label>Agent</label><select id="f_ag">'+agOpts(dd.aid)+'</select><label>Admission Condition</label><select id="f_cond">'+opt(CONDS,dd.cond)+'</select><label>Deal Amount (₹)</label><input id="f_damt" type="number" inputmode="decimal" value="'+(dd.amt||"")+'"><label>Agent Commission (₹)</label><input id="f_comm" type="number" inputmode="decimal" value="'+(dd.comm||"")+'"></div>':"")+
+(s.id?'<div class="card"><div class="chips"><span class="bd '+(due(s)>0?"due":"ok")+'">Due '+inr(due(s))+'</span><span class="bd ok">Paid '+inr(paid(s.id))+"</span></div></div>":"")+
+'<div class="act">'+(s.id?'<button class="btn r" style="flex:none" onclick="delStu('+s.id+')">🗑</button><button class="btn w" onclick="payFor='+s.id+';view=null;tab=\'pay\';render()">Collect Fee</button>':"")+'<button class="btn" onclick="saveStu('+(s.id||0)+')">Save</button></div>'}
+function yrs(){var c=$("f_course").value;$("f_year").innerHTML=opt(YEARS[c]);$("f_fee").value=FEES[c]}
+function saveStu(id){var o={reg:$("f_reg").value.trim(),name:$("f_name").value.trim(),father:$("f_fa").value.trim(),mobile:$("f_mob").value.trim(),course:$("f_course").value,year:$("f_year").value,session:$("f_ses").value.trim(),cat:$("f_cat").value,fee:+$("f_fee").value||0,date:$("f_date").value};
+if(!o.reg||!o.name)return toast("Reg No and Name are required");
+if(o.mobile&&!/^\d{10}$/.test(o.mobile))return toast("Mobile must be 10 digits");
+if(D.students.some(function(x){return x.reg==o.reg&&x.id!=id}))return toast("Reg No already exists");
+var sid=id;if(id)Object.assign(sById(id),o);else{o.id=D.seq++;sid=o.id;D.students.push(o)}setDeal(sid);
+save();view=null;render();toast("Saved ✓")}
+function delStu(id){if(paid(id)>0)return toast("Has payments - cannot delete");ask("Delete this student?",function(){D.students=D.students.filter(function(x){return x.id!=id});save();view=null;render();toast("Deleted")})}
+function vPay(){if(!D.students.length){$("scr").innerHTML='<div class="em">Add a student first.</div>';return}
+if(!sById(payFor))payFor=D.students[0].id;
+$("scr").innerHTML='<div class="card"><label>Student</label><select id="p_s" onchange="payFor=+this.value;pinfo()">'+D.students.map(function(s){return'<option value="'+s.id+'"'+(s.id==payFor?" selected":"")+">"+E(s.name)+" ("+E(s.reg)+")</option>"}).join("")+'</select><div id="pi" style="margin-top:8px"></div><label>Amount (₹)</label><input id="p_a" type="number" inputmode="decimal"><div class="chips"><button class="chip" onclick="fill(1)">Full due</button><button class="chip" onclick="fill(.5)">Half</button></div><label>Date</label><input id="p_d" type="date" value="'+today()+'"><label>Mode</label><div class="chips" id="pmc"></div><label>Remarks</label><input id="p_r"><div class="row"><button class="btn" onclick="addPay()">Save & Generate Receipt</button></div></div><h4 style="margin:14px 4px 6px">Recent payments</h4>'+
+D.payments.slice(-10).reverse().map(function(p){var s=sById(p.sid)||{};return'<div class="it" onclick="view={t:\'rcpt\',id:'+p.id+'};render()"><div class="gr"><b>'+E(s.name)+"</b><small>"+E(p.rno)+" · "+E(p.date)+" · "+E(p.mode)+'</small></div><b>'+inr(p.amt)+"</b></div>"}).join("");pinfo();modes()}
+function pinfo(){var s=sById(payFor);$("pi").innerHTML='<span class="bd">Fee '+inr(s.fee)+'</span> <span class="bd ok">Paid '+inr(paid(s.id))+'</span> <span class="bd '+(due(s)>0?"due":"ok")+'">Due '+inr(due(s))+"</span>"}
+function modes(){$("pmc").innerHTML=MODES.map(function(m){return'<button class="chip'+(m==pm?" on":"")+'" onclick="pm=\''+m+'\';modes()">'+m+"</button>"}).join("")}
+function fill(f){var d=due(sById(payFor));$("p_a").value=Math.max(0,Math.round(d*f))}
+function addPay(){var a=+$("p_a").value,s=sById(payFor);if(!(a>0))return toast("Enter a valid amount");
+var go=function(){var p={id:D.rno,rno:"R-"+("0000"+D.rno).slice(-5),sid:s.id,amt:a,date:$("p_d").value||today(),mode:pm,rem:$("p_r").value.trim()};D.rno++;D.payments.push(p);save();view={t:"rcpt",id:p.id};render()};
+if(a>due(s))ask("Amount is more than the due "+inr(due(s))+". Continue?",go);else go()}
+function rtxt(p,s){return COLLEGE+"\nFEE RECEIPT "+p.rno+" | "+p.date+"\n"+s.name+" ("+s.reg+") "+s.course+" "+s.year+"\nPaid "+inr(p.amt)+" by "+p.mode+"\nBalance Due: "+inr(due(s))}
+function vRcpt(){var p=D.payments.filter(function(x){return x.id==view.id})[0],s=sById(p.sid)||{},w=waLink(s.mobile,rtxt(p,s));
+$("scr").innerHTML='<div class="card" style="text-align:center"><div style="font-size:42px">✅</div><div style="font-size:30px;font-weight:700">'+inr(p.amt)+'</div><div style="color:var(--m)">'+E(p.rno)+" · "+E(p.date)+'</div></div><div class="card"><small style="color:var(--m)">'+E(COLLEGE)+"</small><p><b>"+E(s.name)+"</b><br>"+E(s.reg)+" · "+E(s.course)+" "+E(s.year)+"<br>Mode: "+E(p.mode)+(p.rem?"<br>Remarks: "+E(p.rem):"")+'</p><span class="bd '+(due(s)>0?"due":"ok")+'">Balance Due '+inr(due(s))+'</span></div><div class="act"><button class="btn o" onclick="shareTxt(rtxt(D.payments.filter(function(x){return x.id=='+p.id+'})[0],sById('+s.id+')))">Share</button>'+(w?'<a class="btn w" style="text-align:center;line-height:48px;text-decoration:none" href="'+w+'">WhatsApp</a>':"")+'<button class="btn" onclick="goBack()">Done</button></div>'}
+function vDue(){var L=D.students.filter(function(s){return(dc=="All"||s.course==dc)&&due(s)>0}).sort(function(a,b){return due(b)-due(a)}),tf=0,tp=0;
+D.students.forEach(function(s){if(dc=="All"||s.course==dc){tf+=s.fee;tp+=paid(s.id)}});
+$("scr").innerHTML='<div class="chips">'+["All"].concat(COURSES).map(function(c){return'<button class="chip'+(c==dc?" on":"")+'" onclick="dc=\''+c+'\';vDue()">'+c+"</button>"}).join("")+'</div><div class="sum"><div><b>'+inr(tf)+"</b>Total Fee</div><div><b>"+inr(tp)+"</b>Collected</div><div><b>"+inr(tf-tp)+"</b>Pending</div></div>"+
+(L.map(function(s){var w=waLink(s.mobile,"Dear "+s.name+", your fee of "+inr(due(s))+" is pending at "+COLLEGE+". Please pay at the earliest.");return'<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div class="gr"><b>'+E(s.name)+"</b><small>"+E(s.course)+" "+E(s.year)+'</small></div><span class="bd due">'+inr(due(s))+"</span></div>"+(s.mobile?'<div class="row"><a class="btn o s" href="tel:'+E(s.mobile)+'">📞 Call</a>'+(w?'<a class="btn w s" href="'+w+'">WhatsApp</a>':"")+"</div>":"")+"</div>"}).join("")||'<div class="em">No dues 🎉</div>')}
+function vBak(){$("scr").innerHTML=(dip?'<div class="card"><button class="btn" onclick="inst()">📲 Install App</button></div>':'')+'<div class="card"><h4 style="margin:0 0 6px">Backup</h4><small style="color:var(--m)">Share this backup to yourself (WhatsApp / Drive) regularly. Data lives in this phone&#39;s browser; clearing Chrome site data erases it.</small><div class="row"><button class="btn" onclick="drive()">☁ Save to Google Drive</button><button class="btn o" onclick="dl()">⬇ File</button><button class="btn o" onclick="shareTxt(JSON.stringify(D))">Share</button></div></div><div class="card"><h4 style="margin:0 0 6px">Restore</h4><input type="file" accept=".json,application/json" onchange="rfile(this)" style="margin-bottom:8px"><textarea id="bk" rows="4" placeholder="Paste backup text here"></textarea><div class="row"><button class="btn r" onclick="restore()">Restore</button></div></div><div class="card"><h4 style="margin:0 0 6px">Change login</h4><label>New username</label><input id="nu" autocapitalize="none"><label>New password</label><input id="np"><div class="row"><button class="btn o" onclick="chg()">Change</button></div><div class="row"><button class="btn o" onclick="auth=false;render()">Logout</button></div></div>'}
+function restore(){var x;try{x=JSON.parse($("bk").value);if(!x.students||!x.payments)throw 0}catch(e){return toast("Invalid backup text")}ask("Replace ALL current data?",function(){D=x;save();render();toast("Restored ✓")})}
+function chg(){if(!$("nu").value||!$("np").value)return toast("Fill both fields");D.user=$("nu").value;D.pass=$("np").value;save();toast("Login updated ✓")}
+var dip=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;if(auth&&view&&view.t=="pg"&&view.n=="set")vSet()});
+function inst(){if(!dip)return;dip.prompt();dip=null;vBak()}
+function dl(){try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="fee-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();toast("Backup downloaded ✓")}catch(e){shareTxt(JSON.stringify(D))}}
+function rfile(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$("bk").value=r.result;toast("File loaded - tap Restore")};r.readAsText(f)}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+
+var CONDS=["Fixed Admission Amount","Full Fee Arrangement","Partial Fee Arrangement","Commission Based","Special Agreement","Other"];
+var PG={promo:"Student Promotion",coll:"Collection Report",stmt:"Fee Statement",ag:"Agent Management",set:"Settings & Backup"},PI={promo:"⬆️",coll:"📊",stmt:"📄",ag:"🤝",set:"⚙️"},PGF={promo:vPromo,coll:vColl,stmt:vStmt,ag:vAg,set:vSet};
+function openPg(n){if(n=="ag")ag.v="list";view={t:"pg",n:n};render()}
+function tiles(){return Object.keys(PG).filter(function(k){return k!="ag"||isAdmin()}).map(function(k){return'<div class="it" onclick="openPg(\''+k+'\')"><div class="av" style="background:var(--a)">'+PI[k]+'</div><div class="gr"><b>'+PG[k]+'</b></div><span>›</span></div>'}).join("")}
+function vMore(){$("scr").innerHTML=tiles()+'<div class="it" onclick="auth=false;render()"><div class="av" style="background:#64748b">🚪</div><div class="gr"><b>Logout</b></div></div>'}
+function vHome(){var tf=0,tp=0,tc=0,t=today();D.students.forEach(function(s){tf+=s.fee;tp+=paid(s.id)});D.payments.forEach(function(p){if(p.date==t)tc+=p.amt});
+$("scr").innerHTML='<div class="card"><b>'+E(COLLEGE)+'</b></div><div class="sum"><div><b>'+D.students.length+'</b>Students</div><div><b>'+inr(tc)+'</b>Today</div></div><div class="sum"><div><b>'+inr(tp)+'</b>Collected</div><div><b>'+inr(tf-tp)+'</b>Pending</div></div>'+tiles()}
+function askIn(m,v,y){cb=function(){y($("ai").value)};$("ov").innerHTML='<div class="dlg"><p>'+E(m)+'</p><input id="ai" value="'+E(v)+'"><div class="row"><button class="btn o" onclick="closeM()">Cancel</button><button class="btn" onclick="closeM(1)">OK</button></div></div>';$("ov").style.display="flex"}
+function drive(){var n="fee-backup-"+today()+".json",j=JSON.stringify(D);
+if(window.Android&&Android.saveFile){Android.saveFile(n,j);return}
+try{var f=new File([j],n,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:n}).catch(function(){});return}}catch(e){}
+if(window.dl)dl();else shareTxt(j)}
+/* promotion */
+var pr={s:"All",c:"B.Ed",y:"1st Year",sel:{},h:0},RL={Pending:"⏳ Pending",Passed:"✔ Passed",Failed:"✖ Failed"};
+function nextSes(s){var m=/^\s*(\d{4})\s*[-\/]\s*(\d{2}|\d{4})\s*$/.exec(s||"");if(!m)return(s||"").trim();var a=+m[1],b=m[2],fb=b.length==4?+b:Math.floor(a/100)*100+(+b);if(fb<a)fb+=100;if(fb-a!=1)return(s||"").trim();return(a+1)+"-"+(b.length==4?fb+1:("0"+((fb+1)%100)).slice(-2))}
+function pL(){return D.students.filter(function(s){return s.course==pr.c&&s.year==pr.y&&(pr.s=="All"||s.session==pr.s)})}
+function vPromo(){var ys=YEARS[pr.c];if(ys.indexOf(pr.y)<0)pr.y=ys[0];
+var tb='<div class="chips"><button class="chip'+(pr.h?"":" on")+'" onclick="pr.h=0;vPromo()">Promote</button><button class="chip'+(pr.h?" on":"")+'" onclick="pr.h=1;vPromo()">History</button></div>';
+if(pr.h){$("scr").innerHTML=tb+(D.hist.slice().reverse().map(function(h){return'<div class="card"><b>'+E(h.name)+"</b> ("+E(h.reg)+")<br><small>"+E(h.course)+": "+E(h.fy)+" → "+E(h.ty)+" · "+E(h.fs)+" → "+E(h.ts)+" · "+E(h.date)+"</small></div>"}).join("")||'<div class="em">No promotions yet</div>');return}
+var ses=["All"].concat(D.students.map(function(s){return s.session}).filter(function(v,i,a){return v&&a.indexOf(v)==i})),L=pL(),fin=ys.indexOf(pr.y)==ys.length-1;
+$("scr").innerHTML=tb+'<div class="card"><label>Session</label><select onchange="pr.s=this.value;pr.sel={};vPromo()">'+opt(ses,pr.s)+'</select><label>Course</label><select onchange="pr.c=this.value;pr.sel={};vPromo()">'+opt(COURSES,pr.c)+'</select><label>Current Year</label><select onchange="pr.y=this.value;pr.sel={};vPromo()">'+opt(ys,pr.y)+"</select></div>"+
+(fin?'<div class="em">Final-year students cannot be promoted.</div>':'<div class="chips"><button class="chip" onclick="selP()">Select Passed</button><button class="chip" onclick="pr.sel={};vPromo()">Clear</button></div>')+
+(L.map(function(s){return'<div class="it"><input type="checkbox" style="width:24px;min-height:24px;flex:none"'+(pr.sel[s.id]?" checked":"")+' onchange="pr.sel['+s.id+']=this.checked"><div class="gr"><b>'+E(s.name)+"</b><small>"+E(s.reg)+" · "+E(s.session)+'</small></div><button class="chip" onclick="cyc('+s.id+')">'+RL[s.result||"Pending"]+"</button></div>"}).join("")||'<div class="em">No students</div>')+
+(fin||!L.length?"":'<div class="act"><button class="btn" onclick="promo()">Promote Selected</button></div>')}
+function cyc(id){var s=sById(id),o=["Pending","Passed","Failed"];s.result=o[(o.indexOf(s.result||"Pending")+1)%3];save();vPromo()}
+function selP(){pr.sel={};pL().forEach(function(s){if(s.result=="Passed")pr.sel[s.id]=true});vPromo()}
+function promo(){var ids=Object.keys(pr.sel).filter(function(k){return pr.sel[k]}).map(Number);if(!ids.length)return toast("Select students first");
+var bad=ids.filter(function(i){return sById(i).result!="Passed"}).length;
+askIn(ids.length+" selected"+(bad?" ("+bad+" not Passed will be skipped)":"")+". New session:",nextSes(sById(ids[0]).session),function(ns){ns=(ns||"").trim();if(!ns)return toast("Session required");
+var n=0,ys=YEARS[pr.c],ny=ys[ys.indexOf(pr.y)+1];ids.forEach(function(i){var s=sById(i);if(s.result!="Passed")return;D.hist.push({name:s.name,reg:s.reg,course:s.course,fy:s.year,ty:ny,fs:s.session||"",ts:ns,date:today()});s.year=ny;s.session=ns;s.result="Pending";n++});
+save();pr.sel={};vPromo();toast(n+" promoted ✓")})}
+/* collection report */
+var cr={a:"",b:"",m:"All"};
+function vColl(){if(!cr.a){var d=new Date();cr.a=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-01";cr.b=today()}
+var L=D.payments.filter(function(p){return p.date>=cr.a&&p.date<=cr.b&&(cr.m=="All"||p.mode==cr.m)}).sort(function(a,b){return a.date<b.date?1:-1}),t=0,bm={};
+L.forEach(function(p){t+=p.amt;bm[p.mode]=(bm[p.mode]||0)+p.amt});
+$("scr").innerHTML='<div class="card"><label>From</label><input type="date" value="'+cr.a+'" onchange="cr.a=this.value;vColl()"><label>To</label><input type="date" value="'+cr.b+'" onchange="cr.b=this.value;vColl()"><label>Mode</label><select onchange="cr.m=this.value;vColl()">'+opt(["All"].concat(MODES),cr.m)+'</select></div><div class="sum"><div><b>'+inr(t)+"</b>Total ("+L.length+' receipts)</div></div><div class="card">'+(Object.keys(bm).map(function(k){return E(k)+": <b>"+inr(bm[k])+"</b>"}).join(" · ")||"No payments")+"</div>"+
+L.map(function(p){var s=sById(p.sid)||{};return'<div class="it" onclick="view={t:\'rcpt\',id:'+p.id+'};render()"><div class="gr"><b>'+E(s.name)+"</b><small>"+E(p.rno)+" · "+E(p.date)+" · "+E(p.mode)+"</small></div><b>"+inr(p.amt)+"</b></div>"}).join("")}
+/* statement */
+var sp=0;
+function vStmt(){if(!D.students.length){$("scr").innerHTML='<div class="em">No students</div>';return}
+if(!sById(sp))sp=D.students[0].id;var s=sById(sp),H=D.hist.filter(function(h){return h.reg==s.reg});
+$("scr").innerHTML='<div class="card"><label>Student</label><select onchange="sp=+this.value;vStmt()">'+D.students.map(function(x){return'<option value="'+x.id+'"'+(x.id==sp?" selected":"")+">"+E(x.name)+" ("+E(x.reg)+")</option>"}).join("")+'</select></div><div class="card"><b>'+E(s.name)+"</b><br><small>"+E(s.reg)+" · "+E(s.course)+" "+E(s.year)+" · "+E(s.session)+'</small><div class="chips" style="margin-top:8px"><span class="bd">Fee '+inr(s.fee)+'</span><span class="bd ok">Paid '+inr(paid(sp))+'</span><span class="bd '+(due(s)>0?"due":"ok")+'">Due '+inr(due(s))+"</span></div></div>"+
+(D.payments.filter(function(p){return p.sid==sp}).map(function(p){return'<div class="it"><div class="gr"><b>'+E(p.rno)+"</b><small>"+E(p.date)+" · "+E(p.mode)+"</small></div><b>"+inr(p.amt)+"</b></div>"}).join("")||'<div class="em">No payments yet</div>')+
+(H.length?'<h4 style="margin:12px 4px 6px">Academic history</h4>'+H.map(function(h){return'<div class="card"><small>'+E(h.fy)+" → "+E(h.ty)+" · "+E(h.ts)+" · "+E(h.date)+"</small></div>"}).join(""):"")+'<div class="row"><button class="btn" onclick="shareStmt()">Share Statement</button></div>'}
+function shareStmt(){var s=sById(sp),t=COLLEGE+"\nFEE STATEMENT\n"+s.name+" ("+s.reg+") "+s.course+" "+s.year+"\nTotal Fee: "+inr(s.fee)+"\n";D.payments.filter(function(p){return p.sid==sp}).forEach(function(p){t+=p.date+"  "+p.rno+"  "+inr(p.amt)+"  "+p.mode+"\n"});shareTxt(t+"Paid: "+inr(paid(sp))+"\nBalance: "+inr(due(s)))}
+/* agents (internal - never shown on receipts/statements) */
+var ag={v:"list",id:0};
+function agById(id){return D.agents.filter(function(a){return a.id==id})[0]}
+function dealOf(sid){return D.deals.filter(function(d){return d.sid==sid})[0]}
+function agDeals(aid){return D.deals.filter(function(d){return d.aid==aid})}
+function agPaid(sid){return D.cpay.filter(function(c){return c.sid==sid}).reduce(function(a,c){return a+c.amt},0)}
+function agSum(aid){var c=0,p=0,L=agDeals(aid);L.forEach(function(d){c+=d.comm;p+=agPaid(d.sid)});return{n:L.length,c:c,p:p}}
+function agOpts(sel){return'<option value="0">(No Agent)</option>'+D.agents.filter(function(a){return a.status=="Active"||a.id==sel}).map(function(a){return'<option value="'+a.id+'"'+(a.id==sel?" selected":"")+">"+E(a.code+" "+a.name)+"</option>"}).join("")}
+function setDeal(sid){var a=+$("f_ag").value,d=dealOf(sid);
+if(!a){if(d){if(agPaid(sid)>0)return toast("Commission already paid; agent kept");D.deals=D.deals.filter(function(x){return x.sid!=sid})}return}
+var o={sid:sid,aid:a,cond:$("f_cond").value,amt:+$("f_damt").value||0,comm:+$("f_comm").value||0};if(d)Object.assign(d,o);else D.deals.push(o)}
+function vAg(){
+if(ag.v=="form"){var a=ag.id?agById(ag.id):{status:"Active"};
+$("scr").innerHTML='<div class="card"><label>Agent Name *</label><input id="a_n" value="'+E(a.name)+'"><label>Mobile</label><input id="a_m" type="tel" inputmode="numeric" maxlength="10" value="'+E(a.mobile)+'"><label>City</label><input id="a_c" value="'+E(a.city)+'"><label>Status</label><select id="a_s">'+opt(["Active","Inactive"],a.status)+'</select></div><div class="act">'+(ag.id?'<button class="btn r" style="flex:none" onclick="delAg()">🗑</button>':"")+'<button class="btn o" onclick="ag.v=\''+(ag.id?"det":"list")+'\';vAg()">Cancel</button><button class="btn" onclick="saveAg()">Save</button></div>';return}
+if(ag.v=="det"){var a=agById(ag.id),m=agSum(ag.id);
+$("scr").innerHTML='<div class="card"><b>'+E(a.code+" · "+a.name)+"</b><br><small>"+E(a.mobile)+" "+E(a.city)+" · "+a.status+'</small><div class="row"><button class="btn o s" onclick="ag.v=\'form\';vAg()">Edit</button><button class="btn o s" onclick="ag.v=\'list\';vAg()">All Agents</button></div></div><div class="sum"><div><b>'+m.n+"</b>Students</div><div><b>"+inr(m.c)+"</b>Commission</div><div><b>"+inr(m.c-m.p)+"</b>Pending</div></div>"+
+(agDeals(ag.id).map(function(d){var s=sById(d.sid)||{};return'<div class="card"><b>'+E(s.name)+'</b><small style="display:block;color:var(--m)">'+E(s.course)+" "+E(s.year)+" · "+E(d.cond)+"</small>Deal "+inr(d.amt)+" · Comm "+inr(d.comm)+" · Paid "+inr(agPaid(d.sid))+'<div class="row"><button class="btn w s" onclick="payComm('+d.sid+')">Pay commission</button></div></div>'}).join("")||'<div class="em">No students via this agent</div>');return}
+var c=0,p=0;D.agents.forEach(function(a){var m=agSum(a.id);c+=m.c;p+=m.p});
+$("scr").innerHTML='<div class="sum"><div><b>'+D.agents.length+"</b>Agents</div><div><b>"+inr(c)+"</b>Commission</div><div><b>"+inr(c-p)+'</b>Pending</div></div><button class="btn" style="width:100%;margin-bottom:10px" onclick="ag.id=0;ag.v=\'form\';vAg()">+ Add Agent</button>'+
+(D.agents.map(function(a){var m=agSum(a.id);return'<div class="it" onclick="ag.id='+a.id+';ag.v=\'det\';vAg()"><div class="av">'+E(a.name.charAt(0).toUpperCase())+'</div><div class="gr"><b>'+E(a.name)+"</b><small>"+E(a.code)+" · "+m.n+" students · "+a.status+'</small></div><span class="bd '+(m.c-m.p>0?"due":"ok")+'">'+inr(m.c-m.p)+"</span></div>"}).join("")||'<div class="em">No agents yet</div>')}
+function saveAg(){var o={name:$("a_n").value.trim(),mobile:$("a_m").value.trim(),city:$("a_c").value.trim(),status:$("a_s").value};if(!o.name)return toast("Agent name required");if(o.mobile&&!/^\d{10}$/.test(o.mobile))return toast("Mobile must be 10 digits");
+if(ag.id)Object.assign(agById(ag.id),o);else{o.id=D.aseq++;o.code="AG-"+("0000"+o.id).slice(-4);D.agents.push(o);ag.id=o.id}save();ag.v="det";vAg();toast("Saved ✓")}
+function delAg(){if(agDeals(ag.id).length)return toast("Has admissions - deactivate instead");ask("Delete this agent?",function(){D.agents=D.agents.filter(function(a){return a.id!=ag.id});save();ag.v="list";vAg()})}
+function payComm(sid){var d=dealOf(sid),pend=d.comm-agPaid(sid);if(pend<=0)return toast("Nothing pending");
+askIn("Commission amount (pending "+inr(pend)+")",pend,function(v){v=+v;if(!(v>0))return toast("Enter a valid amount");if(v>pend)return toast("More than pending");D.cpay.push({id:Date.now(),sid:sid,amt:v,date:today(),mode:"Cash"});save();vAg();toast("Commission paid ✓")})}
+/* settings */
+function vSet(){vBak();$("scr").insertAdjacentHTML("afterbegin",'<div class="card"><h4 style="margin:0 0 6px">College & Fees</h4><label>College Name</label><input id="s_c" value="'+E(COLLEGE)+'">'+COURSES.map(function(c,i){return"<label>"+c+' fee (₹)</label><input id="s_f'+i+'" type="number" inputmode="decimal" value="'+FEES[c]+'">'}).join("")+'<div class="row"><button class="btn" onclick="saveSet()">Save Settings</button></div></div>')}
+function saveSet(){var c=$("s_c").value.trim();if(!c)return toast("College name required");COURSES.forEach(function(k,i){FEES[k]=+$("s_f"+i).value||0});COLLEGE=c;D.college=c;D.fees=FEES;save();toast("Settings saved ✓")}
+
+/* ===== Supabase online data ===== */
+var SU="https://tsrsiddtbsiewpyvolif.supabase.co",SK="sb_publishable_SrGr1li6V2_V5u9dcEmtSQ_fBRU332S";
+var OLD=(D&&D.students&&D.students.length)?D:null,S=null,ROLE="none",busy=false,NETRE=/Failed to fetch|NetworkError|Load failed/i;
+function blank(){return{students:[],payments:[],hist:[],agents:[],deals:[],cpay:[]}}
+D=blank();
+try{S=JSON.parse(localStorage.getItem("sb_sess"))}catch(e){}
+function saveS(){try{if(S)localStorage.setItem("sb_sess",JSON.stringify(S));else localStorage.removeItem("sb_sess")}catch(e){}}
+function save(){}
+function isAdmin(){return ROLE=="admin"}
+function authPost(path,body){return fetch(SU+"/auth/v1/"+path,{method:"POST",headers:{apikey:SK,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Login failed");return j})})}
+function setSess(j){S={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email};saveS()}
+function token(){if(!S)return Promise.reject(new Error("Not logged in"));if(S.x-Date.now()>60000)return Promise.resolve(S.a);return authPost("token?grant_type=refresh_token",{refresh_token:S.r}).then(function(j){setSess(j);return S.a})}
+function api(method,path,body,prefer){return token().then(function(t){var h={apikey:SK,Authorization:"Bearer "+t,"Content-Type":"application/json"};if(prefer)h.Prefer=prefer;return fetch(SU+"/rest/v1/"+path,{method:method,headers:h,body:body==null?undefined:JSON.stringify(body)})}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}
+if(!r.ok){var m=(j&&(j.message||j.hint))||"Error "+r.status;if(j&&j.code=="23505")m="Already exists (duplicate Reg No / entry)";if(j&&j.code=="23503")m="Cannot delete: it has linked records";if(r.status==401||r.status==403)m="Not allowed: "+m;throw new Error(m)}return j})})}
+function loadAll(){return Promise.all([api("GET","students?select=*&order=id"),api("GET","payments?select=*&order=id"),api("GET","promotions?select=*&order=id"),api("GET","agents?select=*&order=id"),api("GET","deals?select=*"),api("GET","commission_payments?select=*&order=id"),api("GET","settings?select=*")]).then(function(r){
+D.students=(r[0]||[]).map(function(s){return{id:s.id,reg:s.reg,name:s.name,father:s.father||"",mobile:s.mobile||"",course:s.course,year:s.year,session:s.session||"",cat:s.cat,fee:+s.fee||0,date:s.adm_date||"",result:s.result||"Pending"}});
+D.payments=(r[1]||[]).map(function(p){return{id:p.id,rno:p.rno,sid:p.student_id,amt:+p.amount,date:p.pay_date,mode:p.mode,rem:p.remarks||""}});
+D.hist=(r[2]||[]).map(function(h){var s=sById(h.student_id)||{};return{name:s.name||"",reg:s.reg||"",course:s.course||"",fy:h.from_year,ty:h.to_year,fs:h.from_session||"",ts:h.to_session||"",date:h.promo_date}});
+D.agents=(r[3]||[]).map(function(a){return{id:a.id,code:a.code||"",name:a.name,mobile:a.mobile||"",city:a.city||"",status:a.status||"Active"}});
+D.deals=(r[4]||[]).map(function(d){return{sid:d.student_id,aid:d.agent_id,cond:d.cond,amt:+d.deal_amount||0,comm:+d.commission||0}});
+D.cpay=(r[5]||[]).map(function(c){return{id:c.id,sid:c.student_id,amt:+c.amount,date:c.pay_date,mode:c.mode}});
+(r[6]||[]).forEach(function(x){if(x.key=="college"&&x.value)COLLEGE=x.value;if(x.key=="fees"){try{var f=JSON.parse(x.value);for(var k in f)FEES[k]=f[k]}catch(e){}}})})}
+function run(label,fn,done){if(busy)return;busy=true;toast("Saving...");fn().then(function(){return loadAll()}).then(function(){busy=false;if(done)done();toast(label+" ✓")}).catch(function(e){busy=false;toast(e.message||"Failed")})}
+function startApp(){return api("GET","profiles?select=role&id=eq."+S.uid).then(function(r){if(!r||!r[0])throw new Error("No access. Ask the admin to give your account a role.");ROLE=r[0].role;return loadAll()}).then(function(){auth=true;render()})}
+function logout(){S=null;saveS();auth=false;D=blank();ROLE="none";view=null;tab="home";render()}
+function boot(){if(!S){render();return}toast("Loading...");startApp().catch(function(e){var m=e.message||"";if(/No access/.test(m)){logout();login(m)}else if(NETRE.test(m)){auth=false;login("No internet connection. Close and open the app again.")}else{S=null;saveS();auth=false;login("Session expired. Please login again.")}})}
+function refresh(){if(busy)return;toast("Refreshing...");loadAll().then(function(){render();toast("Updated ✓")}).catch(function(e){toast(e.message)})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&auth&&!busy&&!view&&(tab=="stu"||tab=="home"||tab=="due"))loadAll().then(render).catch(function(){})});
+function login(msg){$("bar").innerHTML="College Fee Manager";$("nv").style.display="none";$("fab").style.display="none";
+$("scr").innerHTML='<div class="card" style="margin-top:30px"><h3 style="margin:0 0 6px">Login</h3><small style="color:var(--m)">'+E(COLLEGE)+"</small>"+(msg?'<p style="color:var(--r)">'+E(msg)+"</p>":"")+'<label>Email</label><input id="u" type="email" autocapitalize="none" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row"><button class="btn" onclick="doLogin()">Login</button></div></div>'}
+function doLogin(){var e=$("u").value.trim(),p=$("pw").value;if(!e||!p)return toast("Enter email and password");toast("Logging in...");
+authPost("token?grant_type=password",{email:e,password:p}).then(function(j){setSess(j);return startApp()}).catch(function(x){var m=x.message||"";S=null;saveS();auth=false;toast(NETRE.test(m)?"No internet connection":/Invalid login/i.test(m)?"Wrong email or password":m)})}
+function vMore(){$("scr").innerHTML='<div class="card"><small style="color:var(--m)">Signed in as</small><br><b>'+E(S?S.email:"")+"</b> · "+E(ROLE)+"</div>"+tiles()+'<div class="it" onclick="refresh()"><div class="av" style="background:#0d9488">🔄</div><div class="gr"><b>Refresh data</b></div></div><div class="it" onclick="logout()"><div class="av" style="background:#64748b">🚪</div><div class="gr"><b>Logout</b></div></div>'}
+function readDeal(){if(!isAdmin()||!$("f_ag"))return null;return{a:+$("f_ag").value||0,cond:$("f_cond").value,amt:+$("f_damt").value||0,comm:+$("f_comm").value||0}}
+function syncDeal(sid,d){if(!d)return 0;if(!d.a){return agPaid(sid)>0?0:api("DELETE","deals?student_id=eq."+sid)}return api("POST","deals?on_conflict=student_id",{student_id:sid,agent_id:d.a,cond:d.cond,deal_amount:d.amt,commission:d.comm},"resolution=merge-duplicates,return=minimal")}
+function saveStu(id){var o={reg:$("f_reg").value.trim(),name:$("f_name").value.trim(),father:$("f_fa").value.trim(),mobile:$("f_mob").value.trim(),course:$("f_course").value,year:$("f_year").value,session:$("f_ses").value.trim(),cat:$("f_cat").value,fee:+$("f_fee").value||0,adm_date:$("f_date").value||null};
+if(!o.reg||!o.name)return toast("Reg No and Name are required");
+if(o.mobile&&!/^\d{10}$/.test(o.mobile))return toast("Mobile must be 10 digits");
+if(D.students.some(function(x){return x.reg==o.reg&&x.id!=id}))return toast("Reg No already exists");
+var deal=readDeal();
+run("Saved",function(){var p=id?api("PATCH","students?id=eq."+id,o):api("POST","students",o,"return=representation").then(function(r){id=r[0].id});return p.then(function(){return syncDeal(id,deal)})},function(){view=null;render()})}
+function delStu(id){if(!isAdmin())return toast("Only admin can delete");if(paid(id)>0)return toast("Has payments - cannot delete");ask("Delete this student?",function(){run("Deleted",function(){return api("DELETE","students?id=eq."+id)},function(){view=null;render()})})}
+function addPay(){var a=+$("p_a").value,s=sById(payFor);if(!(a>0))return toast("Enter a valid amount");
+var go=function(){if(busy)return;busy=true;toast("Saving...");
+api("POST","payments",{student_id:s.id,amount:a,pay_date:$("p_d").value||today(),mode:pm,remarks:$("p_r").value.trim()},"return=representation").then(function(x){return loadAll().then(function(){busy=false;view={t:"rcpt",id:x[0].id};render();toast("Receipt "+x[0].rno+" ✓")})}).catch(function(e){busy=false;toast(e.message)})};
+if(a>due(s))ask("Amount is more than the due "+inr(due(s))+". Continue?",go);else go()}
+function cyc(id){var s=sById(id),old=s.result||"Pending",o=["Pending","Passed","Failed"],n=o[(o.indexOf(old)+1)%3];s.result=n;vPromo();api("PATCH","students?id=eq."+id,{result:n}).catch(function(e){s.result=old;vPromo();toast(e.message)})}
+function promo(){var ids=Object.keys(pr.sel).filter(function(k){return pr.sel[k]}).map(Number);if(!ids.length)return toast("Select students first");
+var bad=ids.filter(function(i){return sById(i).result!="Passed"}).length;
+askIn(ids.length+" selected"+(bad?" ("+bad+" not Passed will be skipped)":"")+". New session:",nextSes(sById(ids[0]).session),function(ns){ns=(ns||"").trim();if(!ns)return toast("Session required");
+var ys=YEARS[pr.c],ny=ys[ys.indexOf(pr.y)+1],L=ids.map(sById).filter(function(s){return s.result=="Passed"});if(!L.length)return toast("No Passed students selected");
+run(L.length+" promoted",function(){return Promise.all(L.map(function(s){return api("PATCH","students?id=eq."+s.id,{year:ny,session:ns,result:"Pending"})})).then(function(){return api("POST","promotions",L.map(function(s){return{student_id:s.id,from_year:s.year,to_year:ny,from_session:s.session||"",to_session:ns}}))})},function(){pr.sel={};vPromo()})})}
+function saveAg(){var o={name:$("a_n").value.trim(),mobile:$("a_m").value.trim(),city:$("a_c").value.trim(),status:$("a_s").value};if(!o.name)return toast("Agent name required");if(o.mobile&&!/^\d{10}$/.test(o.mobile))return toast("Mobile must be 10 digits");
+run("Saved",function(){if(ag.id)return api("PATCH","agents?id=eq."+ag.id,o);return api("POST","agents",o,"return=representation").then(function(r){ag.id=r[0].id;return api("PATCH","agents?id=eq."+ag.id,{code:"AG-"+("0000"+ag.id).slice(-4)})})},function(){ag.v="det";vAg()})}
+function delAg(){if(agDeals(ag.id).length)return toast("Has admissions - deactivate instead");ask("Delete this agent?",function(){run("Deleted",function(){return api("DELETE","agents?id=eq."+ag.id)},function(){ag.v="list";vAg()})})}
+function payComm(sid){var d=dealOf(sid),pend=d.comm-agPaid(sid);if(pend<=0)return toast("Nothing pending");
+askIn("Commission amount (pending "+inr(pend)+")",pend,function(v){v=+v;if(!(v>0))return toast("Enter a valid amount");if(v>pend)return toast("More than pending");run("Commission paid",function(){return api("POST","commission_payments",{student_id:sid,amount:v,pay_date:today(),mode:"Cash"})},function(){vAg()})})}
+function saveSet(){if(!isAdmin())return toast("Only admin can change settings");var c=$("s_c").value.trim();if(!c)return toast("College name required");var F={};COURSES.forEach(function(k,i){F[k]=+$("s_f"+i).value||0});
+run("Settings saved",function(){return api("POST","settings?on_conflict=key",[{key:"college",value:c},{key:"fees",value:JSON.stringify(F)}],"resolution=merge-duplicates,return=minimal")},function(){vSet()})}
+function chPw(){askIn("New password (min 6 characters)","",function(v){if(!v||v.length<6)return toast("Minimum 6 characters");token().then(function(t){return fetch(SU+"/auth/v1/user",{method:"PUT",headers:{apikey:SK,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({password:v})})}).then(function(r){toast(r.ok?"Password changed ✓":"Could not change password")}).catch(function(e){toast(e.message)})})}
+function vBak(){var ex=typeof dip!=="undefined"&&dip,hd=typeof dl==="function";
+$("scr").innerHTML=(ex?'<div class="card"><button class="btn" onclick="inst()">📲 Install App</button></div>':"")+
+'<div class="card"><h4 style="margin:0 0 6px">Account</h4><small style="color:var(--m)">'+E(S?S.email:"")+" · "+E(ROLE)+'</small><div class="row"><button class="btn o" onclick="chPw()">Change Password</button><button class="btn o" onclick="logout()">Logout</button></div></div>'+
+'<div class="card"><h4 style="margin:0 0 6px">Backup</h4><small style="color:var(--m)">Data is stored online. This saves a copy file (e.g. to Google Drive).</small><div class="row"><button class="btn" onclick="drive()">☁ Save to Google Drive</button>'+(hd?'<button class="btn o" onclick="dl()">⬇ File</button>':"")+"</div></div>"+
+(isAdmin()?'<div class="card"><h4 style="margin:0 0 6px">Import data to online database</h4>'+(OLD?"<p>Old data found on this device: <b>"+OLD.students.length+" students</b>, "+(OLD.payments||[]).length+' payments.</p><div class="row"><button class="btn w" onclick="imp(OLD)">Upload this device\'s data</button></div><p style="color:var(--m)">Or import a backup file:</p>':"")+'<input type="file" accept=".json,application/json,text/plain" onchange="rfile(this)" style="margin-bottom:8px"><textarea id="bk" rows="3" placeholder="Paste backup text"></textarea><div class="row"><button class="btn r" onclick="impTxt()">Import Backup</button></div></div>':"")}
+function impTxt(){var x;try{x=JSON.parse($("bk").value)}catch(e){return toast("Invalid backup text")}imp(x)}
+function imp(x){if(!isAdmin())return toast("Admin only");if(!x||!x.students||!x.students.length)return toast("No students in this data");
+ask("Upload "+x.students.length+" students and "+(x.payments||[]).length+" payments online? Do this only once.",function(){if(busy)return;busy=true;toast("Uploading...");var sm={},am={},rg={};
+api("POST","students",x.students.map(function(s){return{reg:s.reg,name:s.name,father:s.father||"",mobile:s.mobile||"",course:s.course,year:s.year,session:s.session||"",cat:s.cat,fee:+s.fee||0,adm_date:s.date||null,result:s.result||"Pending"}}),"return=representation")
+.then(function(r){x.students.forEach(function(s,i){sm[s.id]=r[i].id;rg[s.reg]=r[i].id});var P=(x.payments||[]).filter(function(p){return sm[p.sid]}).map(function(p){var o={student_id:sm[p.sid],amount:p.amt,pay_date:p.date||null,mode:p.mode,remarks:p.rem||""};if(p.rno)o.rno=p.rno;return o});return P.length?api("POST","payments",P):0})
+.then(function(){var A=x.agents||[];return A.length?api("POST","agents",A.map(function(a){return{code:a.code,name:a.name,mobile:a.mobile||"",city:a.city||"",status:a.status||"Active"}}),"return=representation").then(function(r){A.forEach(function(a,i){am[a.id]=r[i].id})}):0})
+.then(function(){var Z=(x.deals||[]).filter(function(d){return sm[d.sid]&&am[d.aid]});return Z.length?api("POST","deals",Z.map(function(d){return{student_id:sm[d.sid],agent_id:am[d.aid],cond:d.cond,deal_amount:d.amt||0,commission:d.comm||0}})):0})
+.then(function(){var C=(x.cpay||[]).filter(function(c){return sm[c.sid]});return C.length?api("POST","commission_payments",C.map(function(c){return{student_id:sm[c.sid],amount:c.amt,pay_date:c.date||null,mode:c.mode||"Cash"}})):0})
+.then(function(){var H=(x.hist||[]).filter(function(h){return rg[h.reg]});return H.length?api("POST","promotions",H.map(function(h){return{student_id:rg[h.reg],from_year:h.fy,to_year:h.ty,from_session:h.fs||"",to_session:h.ts||"",promo_date:h.date||null}})):0})
+.then(function(){return api("POST","rpc/fix_rno_seq",{}).catch(function(){toast("Run the extra SQL: fix_rno_seq")})})
+.then(function(){return loadAll()}).then(function(){busy=false;OLD=null;render();toast("Imported ✓")}).catch(function(e){busy=false;toast(e.message)})})}
+boot();
+</script></body></html>
