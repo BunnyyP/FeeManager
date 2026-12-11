@@ -519,5 +519,15 @@ window.addEventListener("popstate",function(){
  var n=Date.now();if(n-last<2000){history.back();return}
  last=n;toast("Exit ke liye Back dobara dabayein");arm()});
 })();
+/* v7.3 total fee per student (entered in student form, not in settings) */
+yrs=function(){var c=$("f_course").value;$("f_year").innerHTML=opt(YEARS[c])};
+var _vf73=vForm;vForm=function(){_vf73();var f=$("f_fee");if(!f)return;var l=f.previousElementSibling;if(l)l.innerHTML="Total Fee for this student (₹) *";
+if(!view.id)f.value="";f.placeholder="Is student ki total fee likhein";f.setAttribute("min","0");
+f.insertAdjacentHTML("afterend",'<small style="color:var(--m);display:block;margin-top:4px">Har student ki fee alag ho sakti hai — admission condition ke hisaab se likhein</small>')};
+var _ss73=saveStu;saveStu=function(id){var f=$("f_fee");if(f&&(f.value===""||+f.value<=0)){f.focus();return toast("Total fee likhein")}_ss73(id)};
+saveSet=function(){if(!isAdmin())return toast("Only admin can change settings");var c=$("s_c").value.trim();if(!c)return toast("College name required");
+run("Settings saved",function(){return api("POST","settings?on_conflict=key",[{key:"college",value:c}],"resolution=merge-duplicates,return=minimal")},function(){vSet()})};
+var _vs73=vSet;vSet=function(){_vs73();var c=$("s_c");if(!c)return;var cd=c.closest(".card");cd.querySelectorAll('input[id^="s_f"]').forEach(function(i){var l=i.previousElementSibling;if(l&&l.tagName=="LABEL")l.remove();i.remove()});var h=cd.querySelector("h4");if(h)h.textContent="College Details"};
+PGF.set=vSet;
 boot();
 </script></body></html>
