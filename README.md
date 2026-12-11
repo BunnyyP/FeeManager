@@ -11,7 +11,7 @@ Data is stored in Supabase; login is by email + password.
 5. Link Chrome/Edge me kholein -> login -> **Install app** (PC par address bar ka install icon).
 
 ## Update karna
-Nayi `index.html` ko repo me dobara upload karein (same naam, Replace). `sw.js` me `fee-v3` ko `fee-v4` karein taaki purani cache hat jaye.
+Nayi `index.html` ko repo me dobara upload karein (same naam, Replace). `sw.js` me `fee-v5` ko `fee-v6` karein taaki purani cache hat jaye.
 
 ## Zaroori
 - Supabase me tables + users + roles pehle se bane hone chahiye (SQL steps).
